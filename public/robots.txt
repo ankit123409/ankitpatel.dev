@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ankitpatel-dev.vercel.app/sitemap.xml
