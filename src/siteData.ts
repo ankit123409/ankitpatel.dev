@@ -7,30 +7,45 @@ export const profile = {
   location: 'Valsad, Gujarat, India',
   linkedin: 'https://www.linkedin.com/in/ankit-patel-005668176/',
   github: 'https://github.com/ankit123409',
-  resume: 'https://drive.google.com/file/d/16Emo-Xzgat55HH4D_gb_o3lFh003B8Na/view?usp=sharing',
-  website: 'https://ankitpatel-dev.vercel.app/',
+  resume: 'https://drive.google.com/uc?export=download&id=16Emo-Xzgat55HH4D_gb_o3lFh003B8Na',
+  website: 'https://www.ankitdeveloper.in/',
 }
 
 export const skills = [
   {
     title: 'Mobile development',
     icon: 'smartphone',
-    items: ['React Native', 'Android', 'iOS', 'React Native Config', 'Mobile UX'],
+    items: ['React Native', 'Android', 'iOS', 'React Native Config'],
   },
   {
-    title: 'Web development',
+    title: 'Frontend development',
     icon: 'globe',
-    items: ['React.js', 'Vite', 'TypeScript', 'Responsive UI', 'Component design'],
+    items: ['React.js', 'JavaScript', 'TypeScript', 'HTML5', 'CSS3'],
   },
   {
-    title: 'State and data',
+    title: 'State management',
     icon: 'layers',
-    items: ['Redux Toolkit', 'REST APIs', 'Socket.IO', 'Firebase', 'Offline sync'],
+    items: ['Redux', 'Redux Toolkit'],
+  },
+  {
+    title: 'Backend development',
+    icon: 'server',
+    items: ['Node.js', 'Express.js', 'REST APIs'],
+  },
+  {
+    title: 'Database and cloud',
+    icon: 'database',
+    items: ['MongoDB', 'Firebase', 'Firebase Cloud Messaging'],
   },
   {
     title: 'Integrations',
     icon: 'spark',
-    items: ['Google Maps', 'Stripe', 'Razorpay', 'Barcode & RFID SDKs', 'GitHub'],
+    items: ['Google Maps', 'Socket.IO', 'Stripe', 'Razorpay'],
+  },
+  {
+    title: 'Tools',
+    icon: 'tools',
+    items: ['Git', 'GitHub', 'Postman', 'Android Studio', 'Xcode'],
   },
 ]
 
@@ -53,20 +68,43 @@ export const experiences = [
 
 export const processSteps = [
   {
-    title: 'Understand the problem',
-    description: 'I start by mapping user pain points, business workflows, and technical constraints so the product solves the right problem first.',
+    title: 'Discovery and planning',
+    description: 'Understand requirements, user needs, business goals, and technical constraints before choosing an approach.',
   },
   {
-    title: 'Design the flow',
-    description: 'I turn the requirement into clean screens, data flows, and interaction patterns that feel intuitive on mobile and web.',
+    title: 'UI/UX and architecture',
+    description: 'Plan the application structure, data flows, and user experience for mobile and web.',
   },
   {
-    title: 'Build for reliability',
-    description: 'I focus on maintainable code, careful state handling, and real-world integrations that hold up under production usage.',
+    title: 'Development',
+    description: 'Build maintainable applications with clear state handling and dependable integrations.',
   },
   {
-    title: 'Refine and ship',
-    description: 'I review edge cases, optimize for speed, and iterate based on real feedback before final release.',
+    title: 'Testing and optimization',
+    description: 'Test functionality and usability, handle edge cases, and optimize the experience.',
+  },
+  {
+    title: 'Deployment and support',
+    description: 'Prepare the product for release and help address issues and improvements after launch.',
+  },
+]
+
+export const reasonsToWorkTogether = [
+  {
+    title: 'Real-world product experience',
+    description: 'Experience across mobile products, operational workflows, commerce, and event experiences.',
+  },
+  {
+    title: 'Maintainable engineering',
+    description: 'A focus on clear, reusable code and practical architecture that can evolve with a product.',
+  },
+  {
+    title: 'End-to-end integration work',
+    description: 'Mobile and web interfaces connected to APIs, maps, real-time services, and payment providers.',
+  },
+  {
+    title: 'User-focused delivery',
+    description: 'Responsive interfaces, performance-minded implementation, and clear collaboration throughout delivery.',
   },
 ]
 
@@ -83,11 +121,12 @@ export const projects = [
       'The product needed to support a growing mobility business with clear rider-driver coordination, reliable map integrations, and a structure that could be reused under different brand identities.',
     role:
       'Worked on feature development, API integration, UI flows, and production-level reliability improvements for the mobile experience.',
-    stack: ['React Native', 'Google Maps', 'Socket.IO', 'Firebase', 'Payment integrations'],
+    stack: ['React Native', 'Google Maps API', 'Socket.IO', 'Stripe', 'Razorpay'],
     responsibilities: [
       'Built rider and driver mobile flows for booking and trip management.',
-      'Integrated live map updates with GPS and route-related interactions.',
+      'Integrated Google Maps and live GPS updates for ride and driver journeys.',
       'Collaborated on the white-label architecture to support multiple branding variations.',
+      'Supported Android product flavors and iOS schemes for app variants.',
       'Improved reliability for location updates and user-facing booking states.',
     ],
     features: [
@@ -95,7 +134,9 @@ export const projects = [
       'White-label app structure for multiple brand variants',
       'Real-time updates for trip state changes',
       'Background location handling and user-friendly status flows',
-      'Payment and ride confirmation workflows',
+      'Google Maps and Socket.IO integrations',
+      'Stripe and Razorpay payment workflows',
+      'Android product flavors and iOS schemes',
     ],
     challenges: [
       'Handling map updates reliably on mobile devices while preserving a smooth user experience.',
@@ -116,15 +157,17 @@ export const projects = [
       'Warehouse teams needed a practical mobile system for fast scan-driven workflows, accurate inventory handling, and resilient operation even when connectivity was inconsistent.',
     role:
       'Contributed to the app experience, workflow logic, and device-level integrations for scanning and synchronization.',
-    stack: ['React Native', 'RFID', 'Barcode scanners', 'Offline data sync', 'Device SDK integration'],
+    stack: ['React Native', 'Chainway C72 SDK', 'RFID', 'Barcode scanning', 'Offline data sync'],
     responsibilities: [
       'Helped structure inventory operation flows from intake to outbound shipment.',
       'Integrated scanning workflows with device SDKs and operational processes.',
+      'Worked with the Chainway C72 scanner SDK for RFID and barcode workflows.',
       'Designed for offline continuity with background synchronization when the device reconnects.',
       'Supported a consistent user experience in warehouse conditions.',
     ],
     features: [
       'RFID and barcode scanning for inventory movement',
+      'Chainway C72 device support for scan-driven workflows',
       'Offline-first handling for warehouse continuity',
       'Workflow support for receiving, put-away, and shipping',
       'Real-time sync for updated stock and task completion',

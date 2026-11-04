@@ -1,0 +1,408 @@
+:root {
+  color-scheme: dark;
+}
+
+@media (max-width: 320px) {
+  body {
+    min-width: 0;
+  }
+}
+
+.site-shell {
+  overflow: clip;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(8, 11, 18, 0.88);
+  backdrop-filter: blur(16px);
+}
+
+.nav-links .nav-link {
+  padding-block: 10px;
+}
+
+.nav-links .nav-link.active {
+  color: #e9f1ff;
+}
+
+.theme-toggle {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: #b7c5d9;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: rgba(117, 173, 255, 0.5);
+  background: rgba(117, 173, 255, 0.08);
+  color: var(--white);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 10px;
+  left: 10px;
+  padding: 10px 14px;
+  transform: translateY(-160%);
+  border-radius: 7px;
+  background: #eaf2ff;
+  color: #0b1320;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+:is(a, button, input, textarea):focus-visible {
+  outline: 2px solid #75adff;
+  outline-offset: 3px;
+}
+
+:is(#home, #about, #skills, #experience, #projects, #contact, #process, #why-work-with-me) {
+  scroll-margin-top: 96px;
+}
+
+.availability > span {
+  padding-inline: 3px;
+  color: var(--blue);
+}
+
+.why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.why-card {
+  min-height: 190px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(19, 27, 42, 0.72), rgba(13, 18, 28, 0.68));
+}
+
+.why-index {
+  color: var(--blue);
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 1px;
+}
+
+.why-card h3 {
+  margin: 22px 0 10px;
+  color: var(--white);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.why-card p {
+  margin: 0;
+  color: #8f9cb0;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.contact-link-row {
+  flex-wrap: wrap;
+}
+
+.contact-link-row > span {
+  flex-basis: 100%;
+}
+
+.form-success a {
+  color: #b8d3ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer-brand .brand-name small {
+  max-width: 190px;
+}
+
+@media (max-width: 900px) {
+  .why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .topbar {
+    height: 72px;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 1px);
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 20px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(8, 11, 18, 0.98);
+    backdrop-filter: blur(15px);
+  }
+
+  .nav-links.nav-open {
+    display: flex;
+  }
+
+  .nav-links .nav-link {
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(164, 185, 219, 0.07);
+  }
+
+  .mobile-menu {
+    display: block;
+    padding: 6px;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .theme-toggle {
+    margin-left: auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 56px);
+    letter-spacing: -2.6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .why-card {
+    min-height: unset;
+  }
+
+  .why-card h3 {
+    margin-top: 14px;
+  }
+
+  .hero h1 {
+    font-size: clamp(39px, 11vw, 54px);
+    letter-spacing: -2.4px;
+  }
+
+  .footer-brand .brand-name small {
+    max-width: 140px;
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --muted: #59677b;
+  --line: rgba(43, 62, 91, 0.16);
+  --blue: #2867c7;
+  --blue2: #3478df;
+  --white: #132033;
+}
+
+:root[data-theme='light'] body {
+  background: #f5f7fb;
+  color: #172338;
+}
+
+:root[data-theme='light'] .site-shell {
+  background: #f5f7fb;
+}
+
+:root[data-theme='light'] .topbar,
+:root[data-theme='light'] .nav-links {
+  background: rgba(248, 250, 253, 0.94);
+}
+
+:root[data-theme='light'] .brand-name small,
+:root[data-theme='light'] .nav-links a,
+:root[data-theme='light'] .hero-intro,
+:root[data-theme='light'] .hero-description,
+:root[data-theme='light'] .section-heading p,
+:root[data-theme='light'] .about-main > p:not(.about-lead),
+:root[data-theme='light'] .about-note p,
+:root[data-theme='light'] .timeline-content p,
+:root[data-theme='light'] .project-card-body > p,
+:root[data-theme='light'] .why-card p,
+:root[data-theme='light'] .footer-copy {
+  color: #59677b;
+}
+
+:root[data-theme='light'] .nav-links .nav-link.active {
+  color: #132033;
+}
+
+:root[data-theme='light'] .nav-cta,
+:root[data-theme='light'] .brand-mark {
+  color: #132033;
+}
+
+:root[data-theme='light'] .brand-mark {
+  background: linear-gradient(145deg, rgba(40, 103, 199, 0.1), rgba(40, 103, 199, 0.03));
+}
+
+:root[data-theme='light'] .brand-mark span {
+  color: var(--blue);
+}
+
+:root[data-theme='light'] .availability {
+  border-color: rgba(40, 103, 199, 0.22);
+  background: rgba(40, 103, 199, 0.07);
+  color: #40516a;
+}
+
+:root[data-theme='light'] .skill-tags span,
+:root[data-theme='light'] .project-tags span {
+  border-color: rgba(43, 62, 91, 0.16);
+  background: rgba(43, 62, 91, 0.06);
+  color: #40516a;
+}
+
+:root[data-theme='light'] .project-link,
+:root[data-theme='light'] .text-link,
+:root[data-theme='light'] .contact-link-row a,
+:root[data-theme='light'] .contact-availability {
+  color: #235fad;
+}
+
+:root[data-theme='light'] .hero-socials,
+:root[data-theme='light'] .hero-socials a,
+:root[data-theme='light'] .location,
+:root[data-theme='light'] .timeline-meta,
+:root[data-theme='light'] .timeline-meta > span:first-child,
+:root[data-theme='light'] .project-meta,
+:root[data-theme='light'] .process-card p,
+:root[data-theme='light'] .outcome-box p,
+:root[data-theme='light'] .article-card p {
+  color: #59677b;
+}
+
+:root[data-theme='light'] .hero h1,
+:root[data-theme='light'] .hero-intro span,
+:root[data-theme='light'] .section-heading h2,
+:root[data-theme='light'] .about-lead,
+:root[data-theme='light'] .about-note b,
+:root[data-theme='light'] .timeline-content h3,
+:root[data-theme='light'] .timeline-content h4,
+:root[data-theme='light'] .project-title-row h3,
+:root[data-theme='light'] .why-card h3,
+:root[data-theme='light'] .page-hero h1 {
+  color: #132033;
+}
+
+:root[data-theme='light'] .gradient-text {
+  background-image: linear-gradient(100deg, #2867c7 0%, #235fad 50%, #1d4f99 100%);
+}
+
+:root[data-theme='light'] .stats-band {
+  border-color: rgba(43, 62, 91, 0.16);
+  background: rgba(232, 238, 248, 0.75);
+}
+
+:root[data-theme='light'] .stat strong {
+  color: #132033;
+}
+
+:root[data-theme='light'] .stat > span,
+:root[data-theme='light'] .stat-last > span {
+  color: #59677b;
+}
+
+:root[data-theme='light'] .skill-card,
+:root[data-theme='light'] .project-card,
+:root[data-theme='light'] .process-card,
+:root[data-theme='light'] .outcome-box,
+:root[data-theme='light'] .why-card,
+:root[data-theme='light'] .content-card,
+:root[data-theme='light'] .contact-panel,
+:root[data-theme='light'] .article-card,
+:root[data-theme='light'] .draft-item {
+  border-color: rgba(43, 62, 91, 0.16);
+  background: linear-gradient(145deg, #fff, #f3f6fb);
+  box-shadow: 0 12px 35px rgba(32, 54, 88, 0.06);
+}
+
+:root[data-theme='light'] .contact-section {
+  background: linear-gradient(110deg, #edf3fc, #f7f9fc);
+}
+
+:root[data-theme='light'] .contact-copy > p,
+:root[data-theme='light'] .contact-detail,
+:root[data-theme='light'] .contact-detail a,
+:root[data-theme='light'] .contact-sidebar .social-stack a {
+  color: #59677b;
+}
+
+:root[data-theme='light'] .contact-email,
+:root[data-theme='light'] .contact-sidebar h3,
+:root[data-theme='light'] .content-card h2,
+:root[data-theme='light'] .content-card h3,
+:root[data-theme='light'] .article-card h2 {
+  color: #132033;
+}
+
+:root[data-theme='light'] .form-success {
+  color: #236742;
+}
+
+:root[data-theme='light'] .button-quiet {
+  border-color: rgba(43, 62, 91, 0.22);
+  color: #273951;
+}
+
+:root[data-theme='light'] .theme-toggle {
+  color: #273951;
+}
+
+:root[data-theme='light'] .contact-form input,
+:root[data-theme='light'] .contact-form textarea {
+  border-color: rgba(43, 62, 91, 0.2);
+  background: #fff;
+  color: #172338;
+}
+
+:root[data-theme='light'] .contact-form label,
+:root[data-theme='light'] .page-hero p,
+:root[data-theme='light'] .legal-card p,
+:root[data-theme='light'] .article-body p {
+  color: #46566d;
+}
+
+:root[data-theme='light'] .contact-form input::placeholder,
+:root[data-theme='light'] .contact-form textarea::placeholder {
+  color: #7b8799;
+}
+
+:root[data-theme='light'] .footer-links a,
+:root[data-theme='light'] .footer-brand .brand-name {
+  color: #273951;
+}
+
+:root[data-theme='light'] .ambient-one,
+:root[data-theme='light'] .ambient-two {
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

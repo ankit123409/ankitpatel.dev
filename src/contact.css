@@ -127,6 +127,12 @@
   line-height: 1.6;
 }
 
+.form-success a {
+  color: #b8d3ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .contact-sidebar {
   padding: 26px;
 }

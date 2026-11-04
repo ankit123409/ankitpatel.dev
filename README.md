@@ -5,12 +5,14 @@ A responsive, dark premium single-page portfolio built with React, Vite, TypeScr
 ## Features
 - Responsive layout for desktop, tablet, and mobile
 - Dark navy theme with electric-blue accents
+- Persistent light/dark theme switch and sticky section navigation
 - Hero section, about, skills, experience, project cards, and contact
+- Project case studies, development process, and collaboration highlights
 - Custom CSS project visuals (no external image assets required)
 - Subtle scroll reveal animations and reduced-motion support
-- Functional mobile navigation, email copy button, mailto/tel links
+- Accessible mobile navigation, email copy button, validated email-draft contact form
 - Resume, GitHub, LinkedIn, Google Play, and Kunj Skin links
-- Basic SEO and social preview metadata
+- SEO and social metadata, structured data, sitemap, robots.txt, and favicon
 
 ## Requirements
 - Node.js 20 or newer recommended
@@ -47,13 +49,14 @@ No environment variables are required for this static portfolio.
 4. Deploy the site.
 
 ## Personalise content
-Most profile details and project information are near the top of `src/App.tsx`:
+Most profile details and project information are in `src/siteData.ts`:
 - `profile`: name, email, phone, location, social links, resume
 - `skills`: skill groups
 - `projects`: project descriptions, tags, and outbound URLs
 - `experiences`: experience timeline
 
 Update the content there and commit the changes. For projects without a public URL, the card intentionally displays “Enterprise project · Details available on request.”
+The contact form prepares a message in the visitor’s email app; it does not submit to a backend.
 
 ## Notes
 - The Warehouse Management System is shown as an enterprise project because no public URL was provided.

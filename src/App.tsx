@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, NavLink, Route, Routes, useLocation, useParams } from 'react-router-dom'
+import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowDownRight,
   ArrowRight,
@@ -13,12 +13,17 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
+  Database,
+  Server,
   Smartphone,
   Sparkles,
+  Sun,
+  Wrench,
   X,
   Zap,
 } from 'lucide-react'
-import { blogArticles, experiences, processSteps, profile, projects, skills } from './siteData'
+import { blogArticles, experiences, processSteps, profile, projects, reasonsToWorkTogether, skills } from './siteData'
 
 function PageMeta({ title, description, canonicalUrl }: { title: string; description: string; canonicalUrl?: string }) {
   const location = useLocation()
@@ -28,14 +33,18 @@ function PageMeta({ title, description, canonicalUrl }: { title: string; descrip
     const metaDescription = document.querySelector('meta[name="description"]')
     if (metaDescription) metaDescription.setAttribute('content', description)
     const canonical = document.querySelector('link[rel="canonical"]')
-    const finalUrl = canonicalUrl ?? `https://ankitpatel-dev.vercel.app${location.pathname}`
+    const finalUrl = canonicalUrl ?? `${profile.website.replace(/\/$/, '')}${location.pathname}`
     if (canonical) canonical.setAttribute('href', finalUrl)
     const ogTitle = document.querySelector('meta[property="og:title"]')
     const ogDescription = document.querySelector('meta[property="og:description"]')
     const ogUrl = document.querySelector('meta[property="og:url"]')
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]')
+    const twitterDescription = document.querySelector('meta[name="twitter:description"]')
     if (ogTitle) ogTitle.setAttribute('content', title)
     if (ogDescription) ogDescription.setAttribute('content', description)
     if (ogUrl) ogUrl.setAttribute('content', finalUrl)
+    if (twitterTitle) twitterTitle.setAttribute('content', title)
+    if (twitterDescription) twitterDescription.setAttribute('content', description)
   }, [title, description, canonicalUrl, location.pathname])
 
   return null
@@ -59,19 +68,54 @@ function AdZone({ enabled = false }: { enabled?: boolean }) {
 
 function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const savedTheme = window.localStorage.getItem('portfolio-theme')
+    return savedTheme === 'light' ? 'light' : 'dark'
+  })
+  const [activeSection, setActiveSection] = useState('home')
   const location = useLocation()
 
   useEffect(() => {
     setMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    if (location.hash) {
+      const targetId = decodeURIComponent(location.hash.slice(1))
+      window.requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({ behavior, block: 'start' }))
+    } else {
+      window.scrollTo({ top: 0, behavior })
+    }
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    if (location.pathname !== '/') {
+      setActiveSection('')
+      return
+    }
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-section]'))
+    if (!sections.length) return
+
+    const observer = new IntersectionObserver((entries) => {
+      const visibleSections = entries.filter((entry) => entry.isIntersecting)
+      const current = visibleSections.sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+      if (current) setActiveSection((current.target as HTMLElement).id)
+    }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, 0.2, 0.5, 1] })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   }, [location.pathname])
 
   const navItems = [
     { label: 'Home', to: '/' },
-    { label: 'About', to: '/about' },
-    { label: 'Projects', to: '/projects' },
+    { label: 'About', to: '/#about', section: 'about' },
+    { label: 'Skills', to: '/#skills', section: 'skills' },
+    { label: 'Experience', to: '/#experience', section: 'experience' },
+    { label: 'Projects', to: '/#projects', section: 'projects' },
     { label: 'Blog', to: '/blog' },
-    { label: 'Contact', to: '/contact' },
+    { label: 'Contact', to: '/#contact', section: 'contact' },
   ]
 
   return (
@@ -79,28 +123,40 @@ function AppLayout() {
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
 
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="topbar">
         <Link className="brand" to="/" aria-label="Ankit Patel home page">
           <span className="brand-mark">a<span>.</span></span>
           <span className="brand-name">ANKIT PATEL<small>DEVELOPER PORTFOLIO</small></span>
         </Link>
 
-        <nav className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
-          {navItems.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+        <nav id="main-navigation" className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
+          {navItems.map((item) => {
+            const isActive = item.section
+              ? location.pathname === '/' && activeSection === item.section
+              : item.to === '/'
+                ? location.pathname === '/' && activeSection === 'home'
+                : location.pathname === item.to
+            return (
+            <Link key={item.to} to={item.to} aria-current={isActive ? (item.section ? 'location' : 'page') : undefined} onClick={() => setMenuOpen(false)} className={isActive ? 'nav-link active' : 'nav-link'}>
               {item.label}
-            </NavLink>
-          ))}
+            </Link>
+            )
+          })}
         </nav>
 
         <Link className="nav-cta" to="/contact">Let’s talk <ArrowUpRight size={15} /></Link>
 
-        <button className="mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">
+        <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-pressed={theme === 'light'} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+          {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+        </button>
+
+        <button className="mobile-menu" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" aria-expanded={menuOpen} aria-controls="main-navigation">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </header>
 
-      <main>
+      <main id="main-content">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -118,7 +174,7 @@ function AppLayout() {
       <footer className="footer section-wrap">
         <Link className="brand footer-brand" to="/">
           <span className="brand-mark">a<span>.</span></span>
-          <span className="brand-name">ANKIT PATEL<small>BUILDING WITH INTENTION</small></span>
+          <span className="brand-name">ANKIT PATEL<small>REACT NATIVE · REACT.JS DEVELOPER</small></span>
         </Link>
 
         <div className="footer-links">
@@ -130,7 +186,7 @@ function AppLayout() {
         </div>
 
         <span className="footer-copy">© {new Date().getFullYear()} Ankit Patel. Built with care.</span>
-        <Link className="back-top" to="/">BACK TO TOP <ArrowUpRight size={13} /></Link>
+        <a className="back-top" href="#main-content">BACK TO TOP <ArrowUpRight size={13} /></a>
       </footer>
     </div>
   )
@@ -150,13 +206,26 @@ function HomePage() {
 
   const homeJsonLd = useMemo(() => ({
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: profile.name,
-    jobTitle: profile.role,
-    email: profile.email,
-    url: profile.website,
-    sameAs: [profile.linkedin, profile.github],
-    address: { '@type': 'PostalAddress', addressLocality: profile.location },
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${profile.website}#person`,
+        name: profile.name,
+        jobTitle: profile.role,
+        email: profile.email,
+        url: profile.website,
+        sameAs: [profile.linkedin, profile.github],
+        address: { '@type': 'PostalAddress', addressLocality: profile.location },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${profile.website}#website`,
+        name: `${profile.name} — Portfolio`,
+        url: profile.website,
+        publisher: { '@id': `${profile.website}#person` },
+        inLanguage: 'en',
+      },
+    ],
   }), [])
 
   return (
@@ -164,16 +233,17 @@ function HomePage() {
       <PageMeta title="Ankit Patel | React Native & React.js Developer" description="Ankit Patel is a React Native and React.js developer building mobile apps, web experiences, and dependable digital products for modern businesses." />
       <JsonLd data={homeJsonLd} />
 
-      <section className="hero section-wrap" id="home">
+      <section className="hero section-wrap" id="home" data-nav-section>
         <div className="hero-copy">
-          <div className="availability"><span className="availability-dot" /> AVAILABLE FOR FREELANCE PROJECTS</div>
+          <div className="availability">REACT NATIVE <span>·</span> REACT.JS DEVELOPER</div>
           <p className="hero-intro">Hey, I’m <span>Ankit Patel.</span></p>
-          <h1>I build apps<br />that <span className="gradient-text">feel effortless.</span></h1>
-          <p className="hero-description">React Native and React.js developer creating reliable mobile products, thoughtful web experiences, and practical software for real-world businesses.</p>
+          <h1>Building mobile &amp; web experiences <span className="gradient-text">that make an impact.</span></h1>
+          <p className="hero-description">I’m Ankit Patel, a React Native and React.js Developer passionate about building scalable, high-performance mobile and web applications with exceptional user experiences.</p>
 
           <div className="hero-actions">
             <Link className="button button-primary" to="/projects">Explore my work <ArrowDownRight size={17} /></Link>
-            <a className="button button-quiet" href={profile.resume} target="_blank" rel="noreferrer">View resume <ArrowUpRight size={16} /></a>
+            <a className="button button-quiet" href={profile.resume} target="_blank" rel="noreferrer">Download resume <ArrowUpRight size={16} /></a>
+            <Link className="button button-quiet" to="/#contact">Let’s talk <ArrowUpRight size={16} /></Link>
           </div>
 
           <div className="hero-socials">
@@ -230,7 +300,7 @@ function HomePage() {
         <div className="stat stat-last"><strong>∞</strong><span>Curiosity for<br />better solutions</span></div>
       </section>
 
-      <section className="section-wrap section-block about-section" id="about">
+      <section className="section-wrap section-block about-section" id="about" data-nav-section>
         <SectionHeading eyebrow="A LITTLE ABOUT ME" title={'Developer by craft.\nProblem-solver by nature.'} note="I care about the details users notice — and the engineering they don’t." />
         <div className="about-content">
           <div className="about-main">
@@ -248,7 +318,7 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="section-wrap section-block skills-section" id="skills">
+      <section className="section-wrap section-block skills-section" id="skills" data-nav-section>
         <SectionHeading eyebrow="MY TOOLKIT" title="The tools behind the work." note="A practical stack for building, connecting, and shipping digital products." />
         <div className="skills-grid">
           {skills.map((group, index) => (
@@ -265,7 +335,7 @@ function HomePage() {
         <div className="skills-footer"><span className="pulse-dot" /> Always learning, always refining <span className="skills-footer-line" /><span className="mono-label">JAVASCRIPT · TYPESCRIPT · PRODUCT THINKING</span></div>
       </section>
 
-      <section className="section-wrap section-block experience-section" id="experience">
+      <section className="section-wrap section-block experience-section" id="experience" data-nav-section>
         <SectionHeading eyebrow="THE JOURNEY" title="Experience that ships." note="A mix of product development, integrations, and real-world problem solving." />
         <div className="timeline">
           {experiences.map((item, index) => (
@@ -283,7 +353,7 @@ function HomePage() {
         <div className="experience-callout"><span className="callout-mark"><Zap size={19} /></span><p><b>My approach:</b> ship thoughtfully, keep the experience intuitive, and make the implementation solid enough to grow.</p></div>
       </section>
 
-      <section className="section-wrap section-block projects-section" id="projects">
+      <section className="section-wrap section-block projects-section" id="projects" data-nav-section>
         <SectionHeading eyebrow="SELECTED WORK" title="A few things I’ve helped build." note="Real product work across mobility, operations, productivity, events, and commerce." />
         <div className="project-list">
           {projects.map((project, index) => (
@@ -306,7 +376,7 @@ function HomePage() {
         <div className="projects-note"><span className="note-line" /><p>Have a project in mind? I’m always happy to discuss a good challenge.</p><Link to="/contact">Let’s talk <ArrowRight size={15} /></Link></div>
       </section>
 
-      <section className="section-wrap section-block process-section">
+      <section className="section-wrap section-block process-section" id="process">
         <SectionHeading eyebrow="MY PROCESS" title="How I approach product work." note="Clear thinking, practical delivery, and user-centered decisions." />
         <div className="process-grid">
           {processSteps.map((step) => (
@@ -315,6 +385,19 @@ function HomePage() {
               <h3>{step.title}</h3>
               <p>{step.description}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="section-wrap section-block why-section" id="why-work-with-me">
+        <SectionHeading eyebrow="WHY WORK WITH ME" title="Thoughtful engineering, focused on the people using it." note="Practical product experience and clear collaboration at every stage of a build." />
+        <div className="why-grid">
+          {reasonsToWorkTogether.map((reason, index) => (
+            <article className="why-card" key={reason.title}>
+              <span className="why-index">0{index + 1}</span>
+              <h3>{reason.title}</h3>
+              <p>{reason.description}</p>
+            </article>
           ))}
         </div>
       </section>
@@ -328,14 +411,14 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="contact-section" id="contact">
+      <section className="contact-section" id="contact" data-nav-section>
         <div className="contact-glow" />
         <div className="section-wrap contact-inner">
           <div className="contact-copy">
             <span className="eyebrow"><span className="eyebrow-dot" /> WHAT’S NEXT?</span>
-            <h2>Let’s make<br />something <span className="gradient-text">matter.</span></h2>
+            <h2>Have an idea?<br /><span className="gradient-text">Let’s build something great together.</span></h2>
             <p>Have an idea, a product to build, or a tricky problem to solve? Tell me a little about it — let’s see what we can create together.</p>
-            <div className="contact-availability"><span className="availability-dot" /> Currently available for freelance work</div>
+            <div className="contact-availability">React Native &amp; React.js developer for mobile and web products</div>
           </div>
 
           <div className="contact-panel">
@@ -347,6 +430,7 @@ function HomePage() {
               <span>CONNECT</span>
               <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a>
               <a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>
+              <a href={`https://wa.me/91${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14} /></a>
             </div>
             <div className="contact-separator" />
             <div className="contact-detail"><MapPin size={15} /><span>{profile.location}</span></div>
@@ -363,7 +447,7 @@ function HomePage() {
 function AboutPage() {
   return (
     <>
-      <PageMeta title="About | Ankit Patel" description="Learn about Ankit Patel, a React Native and React.js developer focused on reliable product delivery, mobile UX, and practical engineering." canonicalUrl="https://ankitpatel-dev.vercel.app/about" />
+      <PageMeta title="About | Ankit Patel" description="Learn about Ankit Patel, a React Native and React.js developer focused on reliable product delivery, mobile UX, and practical engineering." canonicalUrl="https://www.ankitdeveloper.in/about" />
       <div className="page-shell section-wrap">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> ABOUT</span>
@@ -409,7 +493,7 @@ function AboutPage() {
 function ProjectsPage() {
   return (
     <>
-      <PageMeta title="Projects | Ankit Patel" description="Case studies spanning React Native, web products, logistics, warehouse workflows, event booking, and commerce experiences." canonicalUrl="https://ankitpatel-dev.vercel.app/projects" />
+      <PageMeta title="Projects | Ankit Patel" description="Case studies spanning React Native, web products, logistics, warehouse workflows, event booking, and commerce experiences." canonicalUrl="https://www.ankitdeveloper.in/projects" />
       <div className="page-shell section-wrap">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> FEATURED PROJECTS</span>
@@ -446,7 +530,7 @@ function ProjectDetailPage() {
 
   return (
     <>
-      <PageMeta title={`${project.name} | Ankit Patel`} description={project.summary} canonicalUrl={`https://ankitpatel-dev.vercel.app/projects/${project.slug}`} />
+      <PageMeta title={`${project.name} | Ankit Patel`} description={project.summary} canonicalUrl={`https://www.ankitdeveloper.in/projects/${project.slug}`} />
       <div className="page-shell section-wrap case-study">
         <header className="page-hero">
           <span className="eyebrow"><span className="eyebrow-dot" /> {project.category}</span>
@@ -509,7 +593,7 @@ function BlogPage() {
 
   return (
     <>
-      <PageMeta title="Blog | Ankit Patel" description="Technical articles on React Native performance, payments, deployment, APIs, and practical product engineering insights." canonicalUrl="https://ankitpatel-dev.vercel.app/blog" />
+      <PageMeta title="Blog | Ankit Patel" description="Technical articles on React Native performance, payments, deployment, APIs, and practical product engineering insights." canonicalUrl="https://www.ankitdeveloper.in/blog" />
       <div className="page-shell section-wrap">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> TECHNICAL BLOG</span>
@@ -556,12 +640,12 @@ function BlogArticlePage() {
     description: article.excerpt,
     author: { '@type': 'Person', name: profile.name },
     datePublished: article.publishedAt,
-    mainEntityOfPage: `https://ankitpatel-dev.vercel.app/blog/${article.slug}`,
+    mainEntityOfPage: `https://www.ankitdeveloper.in/blog/${article.slug}`,
   }
 
   return (
     <>
-      <PageMeta title={`${article.title} | Ankit Patel`} description={article.excerpt} canonicalUrl={`https://ankitpatel-dev.vercel.app/blog/${article.slug}`} />
+      <PageMeta title={`${article.title} | Ankit Patel`} description={article.excerpt} canonicalUrl={`https://www.ankitdeveloper.in/blog/${article.slug}`} />
       <JsonLd data={jsonLd} />
 
       <div className="page-shell section-wrap article-page">
@@ -594,15 +678,16 @@ function BlogArticlePage() {
 }
 
 function ContactPage() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' })
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
-  const [submitted, setSubmitted] = useState(false)
+  const [emailDraft, setEmailDraft] = useState('')
 
   const validate = () => {
     const nextErrors: { [key: string]: string } = {}
     if (!formData.name.trim()) nextErrors.name = 'Name is required.'
     if (!formData.email.trim()) nextErrors.email = 'Email is required.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) nextErrors.email = 'Enter a valid email address.'
+    if (!formData.subject.trim()) nextErrors.subject = 'Subject is required.'
     if (!formData.message.trim()) nextErrors.message = 'Message is required.'
     else if (formData.message.trim().length < 20) nextErrors.message = 'Please share a few more details.'
     return nextErrors
@@ -613,24 +698,23 @@ function ContactPage() {
     const nextErrors = validate()
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
-      setSubmitted(false)
+      setEmailDraft('')
+      window.requestAnimationFrame(() => document.querySelector<HTMLElement>('.contact-form [aria-invalid="true"]')?.focus())
       return
     }
 
-    const subject = encodeURIComponent(`Project inquiry from ${formData.name}`)
-    const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\nProject details:\n${formData.message}`)
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`
-    setSubmitted(true)
-    setFormData({ name: '', email: '', message: '' })
+    const subject = encodeURIComponent(formData.subject.trim())
+    const body = encodeURIComponent(`Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`)
+    setEmailDraft(`mailto:${profile.email}?subject=${subject}&body=${body}`)
   }
 
   return (
     <>
-      <PageMeta title="Contact | Ankit Patel" description="Contact Ankit Patel for React Native and React.js consulting, product development, or technical collaboration." canonicalUrl="https://ankitpatel-dev.vercel.app/contact" />
+      <PageMeta title="Contact | Ankit Patel" description="Contact Ankit Patel for React Native and React.js consulting, product development, or technical collaboration." canonicalUrl="https://www.ankitdeveloper.in/contact" />
       <div className="page-shell section-wrap contact-page-shell">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> CONTACT</span>
-          <h1>Let’s design the next useful step.</h1>
+          <h1>Have an idea? Let’s build something great together.</h1>
           <p>Share a few project details and I’ll get back to you with a practical conversation.</p>
         </header>
 
@@ -640,24 +724,30 @@ function ContactPage() {
             <form className="contact-form" onSubmit={handleSubmit} noValidate>
               <label>
                 <span>Name</span>
-                <input type="text" value={formData.name} onChange={(event) => setFormData({ ...formData, name: event.target.value })} />
-                {errors.name && <small>{errors.name}</small>}
+                <input type="text" autoComplete="name" required aria-invalid={Boolean(errors.name)} value={formData.name} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, name: event.target.value }) }} />
+                {errors.name && <small role="alert">{errors.name}</small>}
               </label>
 
               <label>
                 <span>Email</span>
-                <input type="email" value={formData.email} onChange={(event) => setFormData({ ...formData, email: event.target.value })} />
-                {errors.email && <small>{errors.email}</small>}
+                <input type="email" autoComplete="email" required aria-invalid={Boolean(errors.email)} value={formData.email} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, email: event.target.value }) }} />
+                {errors.email && <small role="alert">{errors.email}</small>}
+              </label>
+
+              <label>
+                <span>Subject</span>
+                <input type="text" required aria-invalid={Boolean(errors.subject)} value={formData.subject} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, subject: event.target.value }) }} />
+                {errors.subject && <small role="alert">{errors.subject}</small>}
               </label>
 
               <label>
                 <span>Project details</span>
-                <textarea value={formData.message} onChange={(event) => setFormData({ ...formData, message: event.target.value })} rows={6} />
-                {errors.message && <small>{errors.message}</small>}
+                <textarea required aria-invalid={Boolean(errors.message)} value={formData.message} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, message: event.target.value }) }} rows={6} />
+                {errors.message && <small role="alert">{errors.message}</small>}
               </label>
 
-              <button className="button button-primary" type="submit">Send inquiry</button>
-              {submitted && <p className="form-success">Your email draft is ready. Please send it in your mail app to complete the contact request.</p>}
+              <button className="button button-primary" type="submit">Prepare email draft</button>
+              {emailDraft && <p className="form-success" role="status">Your message has not been sent. <a href={emailDraft}>Open your email draft</a> and press Send in your mail app.</p>}
             </form>
           </div>
 
@@ -669,6 +759,7 @@ function ContactPage() {
             <div className="social-stack">
               <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16} /> LinkedIn</a>
               <a href={profile.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a>
+              <a href={`https://wa.me/91${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><Smartphone size={16} /> WhatsApp</a>
             </div>
           </aside>
         </div>
@@ -680,7 +771,7 @@ function ContactPage() {
 function PrivacyPage() {
   return (
     <>
-      <PageMeta title="Privacy Policy | Ankit Patel" description="Privacy policy for the Ankit Patel portfolio website, covering analytics, cookies, ads, and contact forms." canonicalUrl="https://ankitpatel-dev.vercel.app/privacy-policy" />
+      <PageMeta title="Privacy Policy | Ankit Patel" description="Privacy policy for the Ankit Patel portfolio website, covering analytics, cookies, ads, and contact forms." canonicalUrl="https://www.ankitdeveloper.in/privacy-policy" />
       <div className="page-shell section-wrap legal-page">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> PRIVACY POLICY</span>
@@ -710,7 +801,7 @@ function PrivacyPage() {
 function TermsPage() {
   return (
     <>
-      <PageMeta title="Terms and Conditions | Ankit Patel" description="Terms and conditions for the personal portfolio website and related client communication." canonicalUrl="https://ankitpatel-dev.vercel.app/terms-and-conditions" />
+      <PageMeta title="Terms and Conditions | Ankit Patel" description="Terms and conditions for the personal portfolio website and related client communication." canonicalUrl="https://www.ankitdeveloper.in/terms-and-conditions" />
       <div className="page-shell section-wrap legal-page">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> TERMS AND CONDITIONS</span>
@@ -740,7 +831,7 @@ function TermsPage() {
 function NotFoundPage() {
   return (
     <>
-      <PageMeta title="Page not found | Ankit Patel" description="The requested page could not be found on the Ankit Patel portfolio website." canonicalUrl="https://ankitpatel-dev.vercel.app/404" />
+      <PageMeta title="Page not found | Ankit Patel" description="The requested page could not be found on the Ankit Patel portfolio website." canonicalUrl="https://www.ankitdeveloper.in/404" />
       <div className="page-shell section-wrap not-found-shell">
         <div className="not-found-card">
           <span className="eyebrow"><span className="eyebrow-dot" /> 404</span>
@@ -760,6 +851,9 @@ function SkillIcon({ icon }: { icon: string }) {
   if (icon === 'smartphone') return <Smartphone size={19} />
   if (icon === 'globe') return <Globe2 size={19} />
   if (icon === 'layers') return <Layers3 size={19} />
+  if (icon === 'server') return <Server size={19} />
+  if (icon === 'database') return <Database size={19} />
+  if (icon === 'tools') return <Wrench size={19} />
   return <Zap size={19} />
 }
 
