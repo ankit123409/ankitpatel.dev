@@ -68,24 +68,24 @@ export const experiences = [
 
 export const processSteps = [
   {
-    title: 'Discovery and planning',
-    description: 'Understand requirements, user needs, business goals, and technical constraints before choosing an approach.',
+    title: 'Discover',
+    description: 'Understand the client’s business, goals, audience and project requirements.',
   },
   {
-    title: 'UI/UX and architecture',
-    description: 'Plan the application structure, data flows, and user experience for mobile and web.',
+    title: 'Plan',
+    description: 'Define the scope, features, structure, timeline and appropriate technology.',
   },
   {
-    title: 'Development',
-    description: 'Build maintainable applications with clear state handling and dependable integrations.',
+    title: 'Design',
+    description: 'Create a clean, accessible and user-friendly experience for the target platform.',
   },
   {
-    title: 'Testing and optimization',
-    description: 'Test functionality and usability, handle edge cases, and optimize the experience.',
+    title: 'Develop',
+    description: 'Develop, integrate and test the application with maintainable code.',
   },
   {
-    title: 'Deployment and support',
-    description: 'Prepare the product for release and help address issues and improvements after launch.',
+    title: 'Launch',
+    description: 'Prepare and deploy the finished project for production use.',
   },
 ]
 

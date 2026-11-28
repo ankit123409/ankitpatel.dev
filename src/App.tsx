@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowDownRight,
@@ -52,6 +52,31 @@ function PageMeta({ title, description, canonicalUrl }: { title: string; descrip
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+}
+
+function Reveal({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  const elementRef = useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setVisible(true)
+      return
+    }
+
+    const element = elementRef.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setVisible(true)
+        observer.disconnect()
+      }
+    }, { threshold: 0.12 })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  return <div ref={elementRef} className={`studio-reveal${visible ? ' is-visible' : ''} ${className}`}>{children}</div>
 }
 
 function AdZone({ enabled = false }: { enabled?: boolean }) {
@@ -109,12 +134,9 @@ function AppLayout() {
   }, [location.pathname])
 
   const navItems = [
-    { label: 'Home', to: '/' },
+    { label: 'Work', to: '/#work', section: 'work' },
+    { label: 'Services', to: '/#services', section: 'services' },
     { label: 'About', to: '/#about', section: 'about' },
-    { label: 'Skills', to: '/#skills', section: 'skills' },
-    { label: 'Experience', to: '/#experience', section: 'experience' },
-    { label: 'Projects', to: '/#projects', section: 'projects' },
-    { label: 'Blog', to: '/blog' },
     { label: 'Contact', to: '/#contact', section: 'contact' },
   ]
 
@@ -127,7 +149,7 @@ function AppLayout() {
       <header className="topbar">
         <Link className="brand" to="/" aria-label="Ankit Patel home page">
           <span className="brand-mark">a<span>.</span></span>
-          <span className="brand-name">ANKIT PATEL<small>DEVELOPER PORTFOLIO</small></span>
+          <span className="brand-name">Ankit Patel<small>INDEPENDENT DEVELOPER</small></span>
         </Link>
 
         <nav id="main-navigation" className={menuOpen ? 'nav-links nav-open' : 'nav-links'} aria-label="Main navigation">
@@ -145,7 +167,7 @@ function AppLayout() {
           })}
         </nav>
 
-        <Link className="nav-cta" to="/contact">Let’s talk <ArrowUpRight size={15} /></Link>
+        <Link className="nav-cta" to="/#contact">Start a project <ArrowUpRight size={15} /></Link>
 
         <button className="theme-toggle" type="button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-pressed={theme === 'light'} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
           {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
@@ -174,18 +196,23 @@ function AppLayout() {
       <footer className="footer section-wrap">
         <Link className="brand footer-brand" to="/">
           <span className="brand-mark">a<span>.</span></span>
-          <span className="brand-name">ANKIT PATEL<small>REACT NATIVE · REACT.JS DEVELOPER</small></span>
+          <span className="brand-name">Ankit Patel<small>INDEPENDENT DEVELOPER</small></span>
         </Link>
 
         <div className="footer-links">
-          <Link to="/about">About</Link>
-          <Link to="/projects">Projects</Link>
+          <Link to="/#work">Work</Link>
+          <Link to="/#services">Services</Link>
+          <Link to="/#about">About</Link>
           <Link to="/blog">Blog</Link>
-          <Link to="/contact">Contact</Link>
-          <Link to="/privacy-policy">Privacy</Link>
+          <Link to="/#contact">Contact</Link>
         </div>
 
-        <span className="footer-copy">© {new Date().getFullYear()} Ankit Patel. Built with care.</span>
+        <div className="studio-footer-socials">
+          <a href={`mailto:${profile.email}`}>Email</a>
+          <a href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+        </div>
+        <span className="footer-copy">© {new Date().getFullYear()} Ankit Patel</span>
         <a className="back-top" href="#main-content">BACK TO TOP <ArrowUpRight size={13} /></a>
       </footer>
     </div>
@@ -193,16 +220,13 @@ function AppLayout() {
 }
 
 function HomePage() {
-  const [copied, setCopied] = useState(false)
-  const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1800)
-    } catch {
-      window.location.href = `mailto:${profile.email}`
-    }
-  }
+  const services = [
+    { title: 'Web design & development', description: 'Considered, responsive websites that make your offer clear and give people a confident next step.' },
+    { title: 'Web applications', description: 'Custom React experiences, dashboards and digital tools built around how your business works.' },
+    { title: 'Mobile app development', description: 'React Native applications for iOS and Android, designed for useful everyday interactions.' },
+    { title: 'E-commerce development', description: 'Thoughtful storefronts and checkout journeys that make browsing and buying feel straightforward.' },
+    { title: 'Backend & API development', description: 'Node.js services, integrations and data flows that connect your product reliably.' },
+  ]
 
   const homeJsonLd = useMemo(() => ({
     '@context': 'https://schema.org',
@@ -230,212 +254,126 @@ function HomePage() {
 
   return (
     <>
-      <PageMeta title="Ankit Patel | React Native & React.js Developer" description="Ankit Patel is a React Native and React.js developer building mobile apps, web experiences, and dependable digital products for modern businesses." />
+      <PageMeta title="Freelance Web Developer & React Native Developer | Ankit Patel" description="Freelance React and React Native developer building modern websites, mobile apps, e-commerce stores and custom web applications for businesses worldwide." />
       <JsonLd data={homeJsonLd} />
 
-      <section className="hero section-wrap" id="home" data-nav-section>
-        <div className="hero-copy">
-          <div className="availability">REACT NATIVE <span>·</span> REACT.JS DEVELOPER</div>
-          <p className="hero-intro">Hey, I’m <span>Ankit Patel.</span></p>
-          <h1>Building mobile &amp; web experiences <span className="gradient-text">that make an impact.</span></h1>
-          <p className="hero-description">I’m Ankit Patel, a React Native and React.js Developer passionate about building scalable, high-performance mobile and web applications with exceptional user experiences.</p>
-
-          <div className="hero-actions">
-            <Link className="button button-primary" to="/projects">Explore my work <ArrowDownRight size={17} /></Link>
-            <a className="button button-quiet" href={profile.resume} target="_blank" rel="noreferrer">Download resume <ArrowUpRight size={16} /></a>
-            <Link className="button button-quiet" to="/#contact">Let’s talk <ArrowUpRight size={16} /></Link>
-          </div>
-
-          <div className="hero-socials">
-            <span>FIND ME ON</span>
-            <a href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub profile"><Github size={17} /></a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile"><Linkedin size={17} /></a>
-            <span className="social-divider" />
-            <span className="location"><MapPin size={13} /> {profile.location}</span>
-          </div>
-        </div>
-
-        <div className="hero-art" aria-label="Abstract developer illustration">
-          <div className="art-grid" />
-          <div className="art-ring ring-large" />
-          <div className="art-ring ring-small" />
-          <div className="art-cross cross-one">+</div>
-          <div className="art-cross cross-two">+</div>
-
-          <div className="code-window">
-            <div className="window-top">
-              <div className="window-dots"><i /><i /><i /></div>
-              <span>ankit.tsx</span>
-              <span className="window-status">● LIVE</span>
-            </div>
-            <div className="code-content">
-              <div><span className="line-no">01</span><span className="code-muted">const</span> <span className="code-blue">developer</span> = {'{'}</div>
-              <div><span className="line-no">02</span>&nbsp;&nbsp;name: <span className="code-green">'Ankit Patel'</span>,</div>
-              <div><span className="line-no">03</span>&nbsp;&nbsp;focus: <span className="code-green">'Mobile + Web'</span>,</div>
-              <div><span className="line-no">04</span>&nbsp;&nbsp;craft: <span className="code-green">'Digital products'</span>,</div>
-              <div><span className="line-no">05</span>&nbsp;&nbsp;status: <span className="code-purple">'building'</span></div>
-              <div><span className="line-no">06</span>{'}'}<span className="code-muted">;</span></div>
-              <div className="code-spacer" />
-              <div><span className="line-no">07</span><span className="code-muted">export default</span> <span className="code-blue">developer</span><span className="code-muted">;</span></div>
-            </div>
-            <div className="window-bottom">
-              <span><Code2 size={12} /> TypeScript</span>
-              <span>UTF-8</span>
-              <span>Ln 7</span>
+      <section className="studio-hero" id="home" data-nav-section>
+        <div className="studio-hero-inner">
+          <div className="studio-hero-kicker studio-hero-enter"><span>INDEPENDENT DEVELOPER</span><span>VALSAD, INDIA · WORKING WORLDWIDE</span></div>
+          <h1 className="studio-hero-title"><span>Digital</span><span>Experiences.</span><span className="studio-hero-last">Built to Move</span><span className="studio-hero-last">Businesses Forward<span className="studio-period">.</span></span></h1>
+          <div className="studio-hero-bottom studio-hero-enter">
+            <p>I design and develop websites, applications and digital experiences that help businesses turn ideas into reality.</p>
+            <div className="studio-hero-links">
+              <Link className="studio-link studio-link-dark" to="/#contact">Start a project <ArrowUpRight size={17} /></Link>
+              <Link className="studio-link" to="/#work">Explore my work <ArrowDownRight size={17} /></Link>
             </div>
           </div>
-
-          <div className="floating-chip chip-react"><span className="react-symbol">⚛</span><span>React Native<small>Cross-platform</small></span></div>
-          <div className="floating-chip chip-web"><Globe2 size={18} /><span>React.js<small>Modern web</small></span></div>
-          <div className="art-index">01 <span>/ 05</span></div>
-        </div>
-
-        <div className="hero-bottomline"><span>SCROLL TO EXPLORE</span><span className="bottom-line" /><span>CRAFTED WITH CURIOSITY <span className="sparkle">✳</span></span></div>
-      </section>
-
-      <section className="stats-band">
-        <div className="stat"><strong>4<span>+</span></strong><span>Years building<br />digital experiences</span></div>
-        <div className="stat"><strong>05</strong><span>Projects across<br />different industries</span></div>
-        <div className="stat"><strong>02</strong><span>Platforms: mobile<br />and web</span></div>
-        <div className="stat stat-last"><strong>∞</strong><span>Curiosity for<br />better solutions</span></div>
-      </section>
-
-      <section className="section-wrap section-block about-section" id="about" data-nav-section>
-        <SectionHeading eyebrow="A LITTLE ABOUT ME" title={'Developer by craft.\nProblem-solver by nature.'} note="I care about the details users notice — and the engineering they don’t." />
-        <div className="about-content">
-          <div className="about-main">
-            <p className="about-lead">I’m a developer who enjoys turning complex requirements into <span>simple, reliable digital experiences.</span></p>
-            <p>My work spans cross-platform mobile apps and modern web development. I enjoy shaping clean interfaces, integrating real-world services, and building products that are dependable beyond the demo.</p>
-            <p>From live location tracking and warehouse scanning to payments and e-commerce, I bring a practical, product-minded approach to every build.</p>
-            <Link className="text-link" to="/contact">Let’s build something useful <ArrowRight size={16} /></Link>
+          <div className="studio-hero-art studio-hero-enter" aria-hidden="true">
+            <span className="studio-orbit studio-orbit-one" />
+            <span className="studio-orbit studio-orbit-two" />
+            <span className="studio-monogram">AP</span>
+            <span className="studio-art-label">THOUGHTFUL BY DESIGN<br />BUILT FOR WHAT’S NEXT</span>
+            <span className="studio-art-index">01 — 05</span>
           </div>
-
-          <div className="about-side">
-            <div className="about-note"><span className="note-icon"><Code2 size={18} /></span><div><b>Thoughtful engineering</b><p>Maintainable code, reusable components, and purposeful architecture.</p></div></div>
-            <div className="about-note"><span className="note-icon"><Zap size={18} /></span><div><b>Product-first mindset</b><p>Prioritising clarity, performance, and the end-user experience.</p></div></div>
-            <div className="about-note"><span className="note-icon"><Layers3 size={18} /></span><div><b>Mobile + web</b><p>One developer mindset across multiple screens and platforms.</p></div></div>
-          </div>
+          <a className="studio-scroll-cue" href="#work"><span>SCROLL TO EXPLORE</span><span className="studio-scroll-line" /></a>
         </div>
       </section>
 
-      <section className="section-wrap section-block skills-section" id="skills" data-nav-section>
-        <SectionHeading eyebrow="MY TOOLKIT" title="The tools behind the work." note="A practical stack for building, connecting, and shipping digital products." />
-        <div className="skills-grid">
-          {skills.map((group, index) => (
-            <div className="skill-card" key={group.title}>
-              <div className="skill-card-top">
-                <span className="skill-icon"><SkillIcon icon={group.icon} /></span>
-                <span className="skill-index">0{index + 1}</span>
-              </div>
-              <h3>{group.title}</h3>
-              <div className="skill-tags">{group.items.map((item) => <span key={item}>{item}</span>)}</div>
-            </div>
-          ))}
-        </div>
-        <div className="skills-footer"><span className="pulse-dot" /> Always learning, always refining <span className="skills-footer-line" /><span className="mono-label">JAVASCRIPT · TYPESCRIPT · PRODUCT THINKING</span></div>
+      <section className="studio-intro">
+        <div className="studio-intro-index">01 / A PRACTICAL CREATIVE PARTNER</div>
+        <p>Good digital work does more than look the part. <span>It makes the next step easier</span> — for your customers, your team and your business.</p>
+        <a href="#about" className="studio-text-link">A little about me <ArrowDownRight size={16} /></a>
       </section>
 
-      <section className="section-wrap section-block experience-section" id="experience" data-nav-section>
-        <SectionHeading eyebrow="THE JOURNEY" title="Experience that ships." note="A mix of product development, integrations, and real-world problem solving." />
-        <div className="timeline">
-          {experiences.map((item, index) => (
-            <div className="timeline-item" key={`${item.role}-${item.company}`}>
-              <div className="timeline-marker">0{index + 1}</div>
-              <div className="timeline-content">
-                <div className="timeline-meta"><span>{item.period}</span><span className="timeline-dot" /></div>
-                <h3>{item.role}</h3>
-                <h4>{item.company}</h4>
-                <p>{item.detail}</p>
-              </div>
-            </div>
-          ))}
+      <section className="studio-work" id="work" data-nav-section>
+        <div className="studio-section-heading">
+          <Reveal><div><span className="studio-eyebrow">02 / SELECTED WORK</span><h2>Made to work.<br /><span>Built to feel right.</span></h2></div></Reveal>
+          <Reveal><p>A selection of mobile and web products across logistics, operations, events and commerce.</p></Reveal>
         </div>
-        <div className="experience-callout"><span className="callout-mark"><Zap size={19} /></span><p><b>My approach:</b> ship thoughtfully, keep the experience intuitive, and make the implementation solid enough to grow.</p></div>
-      </section>
-
-      <section className="section-wrap section-block projects-section" id="projects" data-nav-section>
-        <SectionHeading eyebrow="SELECTED WORK" title="A few things I’ve helped build." note="Real product work across mobility, operations, productivity, events, and commerce." />
-        <div className="project-list">
+        <div className="studio-project-list">
           {projects.map((project, index) => (
-            <article className="project-card" key={project.slug}>
-              <div className="project-card-visual"><ProjectVisual type={project.slug} /></div>
-              <div className="project-card-body">
-                <div className="project-meta"><span>{project.category}</span><span>{project.year}</span></div>
-                <div className="project-title-row"><h3>{project.name}</h3><span className="project-number">0{index + 1}</span></div>
-                <p>{project.tagline}</p>
-                <div className="project-tags">{project.stack.slice(0, 3).map((tag) => <span key={tag}>{tag}</span>)}</div>
-                <div className="project-card-bottom">
-                  <Link className="project-link" to={`/projects/${project.slug}`}>View case study <ArrowUpRight size={14} /></Link>
-                  <span className="project-arrow"><ArrowUpRight size={18} /></span>
+            <Reveal className={`studio-project studio-project-${index % 2 ? 'reverse' : 'forward'}`} key={project.slug}>
+              <Link className="studio-project-visual" to={`/projects/${project.slug}`} aria-label={`View ${project.name} case study`}>
+                <div className="studio-project-art" role="img" aria-label={`${project.name} interface concept`}>
+                  <ProjectVisual type={project.slug} />
                 </div>
+                <span className="studio-project-open"><ArrowUpRight size={20} /></span>
+                <span className="studio-project-count">0{index + 1} / 0{projects.length}</span>
+              </Link>
+              <div className="studio-project-info">
+                <span className="studio-eyebrow">{project.category}</span>
+                <Link to={`/projects/${project.slug}`} className="studio-project-title"><h3>{project.name}</h3><ArrowUpRight size={22} /></Link>
+                <p>{project.summary}</p>
+                <div className="studio-tech-list">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
+                <Link className="studio-text-link" to={`/projects/${project.slug}`}>Explore case study <ArrowRight size={16} /></Link>
               </div>
-            </article>
+            </Reveal>
           ))}
         </div>
-
-        <div className="projects-note"><span className="note-line" /><p>Have a project in mind? I’m always happy to discuss a good challenge.</p><Link to="/contact">Let’s talk <ArrowRight size={15} /></Link></div>
       </section>
 
-      <section className="section-wrap section-block process-section" id="process">
-        <SectionHeading eyebrow="MY PROCESS" title="How I approach product work." note="Clear thinking, practical delivery, and user-centered decisions." />
-        <div className="process-grid">
-          {processSteps.map((step) => (
-            <div className="process-card" key={step.title}>
-              <span className="process-icon"><Sparkles size={16} /></span>
+      <section className="studio-services" id="services" data-nav-section>
+        <div className="studio-section-heading studio-services-heading">
+          <Reveal><div><span className="studio-eyebrow">03 / WHAT I DO</span><h2>Ideas into<br /><span>useful things.</span></h2></div></Reveal>
+          <Reveal><p>Independent design-minded development, from the first conversation to the details that make a product work.</p></Reveal>
+        </div>
+        <div className="studio-service-list">
+          {services.map((service, index) => (
+            <Reveal className="studio-service-row" key={service.title}>
+              <span className="studio-service-number">0{index + 1}</span>
+              <h3>{service.title}</h3>
+              <p>{service.description}</p>
+              <ArrowUpRight className="studio-service-arrow" size={19} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section className="studio-about" id="about" data-nav-section>
+        <div className="studio-about-inner">
+          <Reveal className="studio-about-label"><span className="studio-eyebrow">04 / A LITTLE ABOUT ME</span><span className="studio-about-mark">AP<span>.</span></span></Reveal>
+          <Reveal className="studio-about-copy">
+            <h2>Independent by nature.<br /><span>Thoughtful by design.</span></h2>
+            <p>I’m Ankit, an independent developer bringing technical craft and creative thinking together to build digital products with a clear purpose. I care about how an experience feels, how it works, and how easily it can grow with the people who use it.</p>
+            <p>From mobile applications to web platforms, I work across the details and the bigger picture — making considered choices that serve real business needs.</p>
+            <div className="studio-skills"><span>React</span><span>React Native</span><span>JavaScript</span><span>TypeScript</span><span>Node.js</span><span>Express.js</span><span>MongoDB</span><span>Redux</span><span>API integrations</span></div>
+            <a className="studio-text-link" href={profile.github} target="_blank" rel="noreferrer">Explore GitHub <ArrowUpRight size={16} /></a>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="studio-process" id="process">
+        <div className="studio-section-heading">
+          <Reveal><div><span className="studio-eyebrow">05 / THE PROCESS</span><h2>Clear steps.<br /><span>Good work.</span></h2></div></Reveal>
+          <Reveal><p>A collaborative process keeps the project focused, the decisions grounded and the outcome aligned with your goals.</p></Reveal>
+        </div>
+        <div className="studio-process-list">
+          {processSteps.slice(0, 5).map((step, index) => (
+            <Reveal className="studio-process-row" key={step.title}>
+              <span className="studio-process-number">0{index + 1}</span>
               <h3>{step.title}</h3>
               <p>{step.description}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="section-wrap section-block why-section" id="why-work-with-me">
-        <SectionHeading eyebrow="WHY WORK WITH ME" title="Thoughtful engineering, focused on the people using it." note="Practical product experience and clear collaboration at every stage of a build." />
-        <div className="why-grid">
-          {reasonsToWorkTogether.map((reason, index) => (
-            <article className="why-card" key={reason.title}>
-              <span className="why-index">0{index + 1}</span>
-              <h3>{reason.title}</h3>
-              <p>{reason.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section-wrap section-block outcome-section">
-        <SectionHeading eyebrow="OUTCOMES" title="Selected wins and product value." note="The work is grounded in real product needs, not just visual polish." />
-        <div className="outcome-grid">
-          <div className="outcome-box"><h3>Real-world operations</h3><p>Built supporting flows for mobility, warehouse inventory, event booking, and workforce coordination.</p></div>
-          <div className="outcome-box"><h3>Production thinking</h3><p>Focused on offline reliability, user clarity, payment flow safety, and practical architecture choices.</p></div>
-          <div className="outcome-box"><h3>Usability and trust</h3><p>Prioritised clean interfaces, predictable state changes, and interactions that hold up under real use.</p></div>
-        </div>
-      </section>
-
-      <section className="contact-section" id="contact" data-nav-section>
-        <div className="contact-glow" />
-        <div className="section-wrap contact-inner">
-          <div className="contact-copy">
-            <span className="eyebrow"><span className="eyebrow-dot" /> WHAT’S NEXT?</span>
-            <h2>Have an idea?<br /><span className="gradient-text">Let’s build something great together.</span></h2>
-            <p>Have an idea, a product to build, or a tricky problem to solve? Tell me a little about it — let’s see what we can create together.</p>
-            <div className="contact-availability">React Native &amp; React.js developer for mobile and web products</div>
-          </div>
-
-          <div className="contact-panel">
-            <span className="mono-label">GET IN TOUCH</span>
-            <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}<ArrowUpRight size={19} /></a>
-            <button className="copy-email" type="button" onClick={copyEmail}>{copied ? <Check size={14} /> : <Mail size={14} />} {copied ? 'Email copied' : 'Copy email address'}</button>
-            <div className="contact-separator" />
-            <div className="contact-link-row">
-              <span>CONNECT</span>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a>
+      <section className="studio-contact" id="contact" data-nav-section>
+        <div className="studio-contact-inner">
+          <Reveal className="studio-contact-copy">
+            <span className="studio-eyebrow">06 / YOUR NEXT MOVE</span>
+            <h2>Have an idea?<br /><span>Let’s build something great.</span></h2>
+            <p>Tell me a little about what you’re planning. I’ll get back to you with a thoughtful response and a practical next step.</p>
+            <a className="studio-contact-email" href={`mailto:${profile.email}`}>{profile.email}<ArrowUpRight size={18} /></a>
+            <div className="studio-contact-socials">
               <a href={profile.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={14} /></a>
-              <a href={`https://wa.me/91${profile.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">WhatsApp <ArrowUpRight size={14} /></a>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={14} /></a>
             </div>
-            <div className="contact-separator" />
-            <div className="contact-detail"><MapPin size={15} /><span>{profile.location}</span></div>
-            <div className="contact-detail"><Smartphone size={15} /><a href={`tel:${profile.phone}`}>{profile.phone}</a></div>
-          </div>
+          </Reveal>
+          <Reveal className="studio-contact-form-wrap">
+            <p className="studio-eyebrow">LET’S TALK ABOUT YOUR PROJECT</p>
+            <ProjectInquiryForm />
+          </Reveal>
         </div>
       </section>
 
@@ -677,8 +615,8 @@ function BlogArticlePage() {
   )
 }
 
-function ContactPage() {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
+function ProjectInquiryForm() {
+  const [formData, setFormData] = useState({ name: '', email: '', projectType: '', budget: '', message: '' })
   const [errors, setErrors] = useState<{ [key: string]: string }>({})
   const [emailDraft, setEmailDraft] = useState('')
 
@@ -687,7 +625,7 @@ function ContactPage() {
     if (!formData.name.trim()) nextErrors.name = 'Name is required.'
     if (!formData.email.trim()) nextErrors.email = 'Email is required.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) nextErrors.email = 'Enter a valid email address.'
-    if (!formData.subject.trim()) nextErrors.subject = 'Subject is required.'
+    if (!formData.projectType.trim()) nextErrors.projectType = 'Select a project type.'
     if (!formData.message.trim()) nextErrors.message = 'Message is required.'
     else if (formData.message.trim().length < 20) nextErrors.message = 'Please share a few more details.'
     return nextErrors
@@ -703,54 +641,74 @@ function ContactPage() {
       return
     }
 
-    const subject = encodeURIComponent(formData.subject.trim())
-    const body = encodeURIComponent(`Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`)
+    const subject = encodeURIComponent(`Project inquiry: ${formData.projectType.trim()}`)
+    const budgetLine = formData.budget.trim() ? `\nBudget: ${formData.budget.trim()}` : ''
+    const body = encodeURIComponent(`Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nProject type: ${formData.projectType.trim()}${budgetLine}\n\n${formData.message.trim()}`)
     setEmailDraft(`mailto:${profile.email}?subject=${subject}&body=${body}`)
   }
 
+  return (
+    <form className="contact-form studio-inquiry-form" onSubmit={handleSubmit} noValidate>
+      <label>
+        <span>Name</span>
+        <input type="text" autoComplete="name" required aria-invalid={Boolean(errors.name)} value={formData.name} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, name: event.target.value }) }} />
+        {errors.name && <small role="alert">{errors.name}</small>}
+      </label>
+
+      <label>
+        <span>Email</span>
+        <input type="email" autoComplete="email" required aria-invalid={Boolean(errors.email)} value={formData.email} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, email: event.target.value }) }} />
+        {errors.email && <small role="alert">{errors.email}</small>}
+      </label>
+
+      <label>
+        <span>Project type</span>
+        <select required aria-invalid={Boolean(errors.projectType)} value={formData.projectType} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, projectType: event.target.value }) }}>
+          <option value="">Select a project type</option>
+          <option>Website Development</option>
+          <option>React Web Development</option>
+          <option>React Native Mobile App</option>
+          <option>E-commerce Development</option>
+          <option>Custom Web Application</option>
+          <option>API &amp; Backend Development</option>
+          <option>Other</option>
+        </select>
+        {errors.projectType && <small role="alert">{errors.projectType}</small>}
+      </label>
+
+      <label>
+        <span>Budget <em>(optional)</em></span>
+        <input type="text" placeholder="Example: USD 2,000–5,000" value={formData.budget} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, budget: event.target.value }) }} />
+      </label>
+
+      <label>
+        <span>Project description</span>
+        <textarea required aria-invalid={Boolean(errors.message)} value={formData.message} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, message: event.target.value }) }} rows={5} />
+        {errors.message && <small role="alert">{errors.message}</small>}
+      </label>
+
+      <button className="studio-link studio-link-dark studio-form-submit" type="submit">Let’s talk about your project <ArrowUpRight size={17} /></button>
+      {emailDraft && <p className="form-success" role="status">Your message has not been sent. <a href={emailDraft}>Open your email draft</a> and press Send in your mail app.</p>}
+    </form>
+  )
+}
+
+function ContactPage() {
   return (
     <>
       <PageMeta title="Contact | Ankit Patel" description="Contact Ankit Patel for React Native and React.js consulting, product development, or technical collaboration." canonicalUrl="https://www.ankitdeveloper.in/contact" />
       <div className="page-shell section-wrap contact-page-shell">
         <header className="page-hero compact">
           <span className="eyebrow"><span className="eyebrow-dot" /> CONTACT</span>
-          <h1>Have an idea? Let’s build something great together.</h1>
-          <p>Share a few project details and I’ll get back to you with a practical conversation.</p>
+          <h1>Let’s Discuss Your Project.</h1>
+          <p>Get a free project estimate and a practical next step for your website or application.</p>
         </header>
 
         <div className="content-grid contact-layout">
           <div className="content-card">
             <h2>Send a message</h2>
-            <form className="contact-form" onSubmit={handleSubmit} noValidate>
-              <label>
-                <span>Name</span>
-                <input type="text" autoComplete="name" required aria-invalid={Boolean(errors.name)} value={formData.name} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, name: event.target.value }) }} />
-                {errors.name && <small role="alert">{errors.name}</small>}
-              </label>
-
-              <label>
-                <span>Email</span>
-                <input type="email" autoComplete="email" required aria-invalid={Boolean(errors.email)} value={formData.email} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, email: event.target.value }) }} />
-                {errors.email && <small role="alert">{errors.email}</small>}
-              </label>
-
-              <label>
-                <span>Subject</span>
-                <input type="text" required aria-invalid={Boolean(errors.subject)} value={formData.subject} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, subject: event.target.value }) }} />
-                {errors.subject && <small role="alert">{errors.subject}</small>}
-              </label>
-
-              <label>
-                <span>Project details</span>
-                <textarea required aria-invalid={Boolean(errors.message)} value={formData.message} onChange={(event) => { setEmailDraft(''); setFormData({ ...formData, message: event.target.value }) }} rows={6} />
-                {errors.message && <small role="alert">{errors.message}</small>}
-              </label>
-
-              <button className="button button-primary" type="submit">Prepare email draft</button>
-              {emailDraft && <p className="form-success" role="status">Your message has not been sent. <a href={emailDraft}>Open your email draft</a> and press Send in your mail app.</p>}
-            </form>
+            <ProjectInquiryForm />
           </div>
-
           <aside className="content-card contact-sidebar">
             <h3>Direct contact</h3>
             <div className="contact-detail"><Mail size={16} /><a href={`mailto:${profile.email}`}>{profile.email}</a></div>
